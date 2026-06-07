@@ -1,0 +1,39 @@
+{
+  "_format": "hh3-sol-build-info-1",
+  "id": "solc-0_8_28-b4ba6ee042eca499d1b54022da73a25bfa6b6eeb",
+  "solcVersion": "0.8.28",
+  "solcLongVersion": "0.8.28+commit.7893614a",
+  "userSourceNameMap": {
+    "contracts/SecureVault.sol": "project/contracts/SecureVault.sol"
+  },
+  "input": {
+    "language": "Solidity",
+    "settings": {
+      "evmVersion": "cancun",
+      "optimizer": {
+        "enabled": true,
+        "runs": 200
+      },
+      "outputSelection": {
+        "*": {
+          "": [
+            "ast"
+          ],
+          "*": [
+            "abi",
+            "evm.bytecode",
+            "evm.deployedBytecode",
+            "evm.methodIdentifiers",
+            "metadata"
+          ]
+        }
+      },
+      "remappings": []
+    },
+    "sources": {
+      "project/contracts/SecureVault.sol": {
+        "content": "// SPDX-License-Identifier: MIT\r\npragma solidity ^0.8.24;\r\n\r\ncontract SecureVault {\r\n\r\n    address public owner;\r\n\r\n    mapping(address => uint256) private balances;\r\n\r\n    modifier onlyOwner() {\r\n        require(msg.sender == owner, \"Not authorized\");\r\n        _;\r\n    }\r\n\r\n    constructor() {\r\n        owner = msg.sender;\r\n    }\r\n\r\n    // Deposit ETH into the vault\r\n    function deposit() external payable {\r\n        require(msg.value > 0, \"Must send ETH\");\r\n        balances[msg.sender] += msg.value;\r\n    }\r\n\r\n    // Withdraw your ETH safely\r\n    function withdraw(uint256 amount) external {\r\n        require(balances[msg.sender] >= amount, \"Insufficient balance\");\r\n\r\n        // Effects (update state first)\r\n        balances[msg.sender] -= amount;\r\n\r\n        // Interaction (send ETH)\r\n        (bool success, ) = msg.sender.call{value: amount}(\"\");\r\n        require(success, \"Transfer failed\");\r\n    }\r\n\r\n    // View your stored balance\r\n    function getBalance(address user) external view returns (uint256) {\r\n        return balances[user];\r\n    }\r\n}"
+      }
+    }
+  }
+}
